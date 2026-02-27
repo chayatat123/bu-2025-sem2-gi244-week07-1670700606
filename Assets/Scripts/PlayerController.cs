@@ -3,13 +3,16 @@ using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
-    public float jumpForce = 10f;
+    public float jumpForce = 1f;
     public float gravityMultiplier = 1f;
+    public bool isGameOver = false;
     private Rigidbody rb;
     private InputAction jumpAction;
+    private bool isOnGround = false;
 
     void Awake()
     {
+        isGameOver = false;
         rb = GetComponent<Rigidbody>();
         jumpAction = InputSystem.actions.FindAction("Jump");
     }
@@ -17,15 +20,28 @@ public class PlayerController : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-
+        Physics.gravity *= gravityMultiplier;
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (jumpAction.triggered)
+        if (jumpAction.triggered && isOnGround == true&&isGameOver==false)
         {
-
+            rb.AddForce(jumpForce * Vector3.up, ForceMode.Impulse);
+            isOnGround = false;
+        }
+    }
+    private void OnCollisionEnter(Collision collision)
+    {
+        //Debug.Log("hit" + collision.gameObject.tag);
+        if (collision.gameObject.CompareTag("ground"))
+        {
+            isOnGround = true;
+        }
+        else if (collision.gameObject.CompareTag("Obstacle01"))
+        {
+            isGameOver |= true;
         }
     }
 }
